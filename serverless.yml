@@ -20,6 +20,13 @@ custom:
   corsOriginRegex:
     production: ''
     preview: '^https://[a-z0-9]+\.lambda-url\.us-east-1\.on\.aws$'
+  # ID de la distribución CloudFront (no es un secreto) que cachea
+  # /content/lab.json. Sin él, POST /lab escribe a S3 pero no invalida y el
+  # contenido nuevo tarda en verse hasta que vence el TTL. Debe coincidir con la
+  # distribución del permiso cloudfront:CreateInvalidation de LabLambdaRole.
+  cloudfrontDistributionIds:
+    production: E1MX0LNEKZOG8H
+    preview: ''
   customDomain:
     domainName: ${self:custom.domains.${sls:stage}}
     apiType: http
@@ -46,9 +53,10 @@ provider:
     ALLOWED_ORIGINS: ${self:custom.corsOrigins.${sls:stage}}
     ALLOWED_ORIGIN_REGEX: ${self:custom.corsOriginRegex.${sls:stage}}
     CONTENT_BUCKET: ocastelblanco-cdn-${sls:stage}
-    # Vacío hasta el switch (MEMORY.md §2 paso 4/8) — sin distribución todavía
-    # para ningún stage. lab-handler.mjs omite la invalidación si está vacío.
-    CLOUDFRONT_DISTRIBUTION_ID: ${env:CLOUDFRONT_DISTRIBUTION_ID, ''}
+    # Distribución que sirve /content/ del stage (custom.cloudfrontDistributionIds).
+    # Vacío en `preview`: su bucket de contenido no está detrás de CloudFront y
+    # lab-handler.mjs omite la invalidación si el valor está vacío.
+    CLOUDFRONT_DISTRIBUTION_ID: ${self:custom.cloudfrontDistributionIds.${sls:stage}}
 
 build:
   esbuild:
