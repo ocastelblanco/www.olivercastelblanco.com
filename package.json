@@ -54,7 +54,6 @@
     "vitest": "^4.0.8"
   },
   "overrides": {
-    "vite": "^8.3.5",
     "basic-ftp": "^6.2.3"
   }
 }
